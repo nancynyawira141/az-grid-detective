@@ -90,7 +90,7 @@ function chips(i) {
   if (Math.abs(D.zm[i]) >= 3) c.push('<span class="chip v">Fuel mix shift</span>');
   if (Math.abs(D.zi[i]) >= 3) c.push('<span class="chip g">Imports shift</span>');
   if (Math.abs(D.zd[i]) >= 3) c.push(`<span class="chip ${D.zd[i] > 0 ? 'r' : 'b'}">Demand ${D.zd[i] > 0 ? 'high' : 'low'} for the time</span>`);
-  if (hard(i)) c.push('<span class="chip r">⚠ Questionable data</span>'); else { if (D.fl[i] & F.BAL) c.push('<span class="chip a">Supply doesn\'t add up</span>'); if (D.fl[i] & F.ADJ) c.push('<span class="chip a">EIA corrected</span>'); }
+  if (hard(i)) c.push('<span class="chip r">⚠ Unreliable readings</span>'); else { if (D.fl[i] & F.BAL) c.push('<span class="chip a">Supply doesn\'t add up</span>'); if (D.fl[i] & F.ADJ) c.push('<span class="chip a">EIA corrected</span>'); }
   if (D.fl[i] & F.FC_INV) c.push('<span class="chip a">No forecast</span>');
   return c.join('');
 }
@@ -135,7 +135,7 @@ const INV = {
   ramp: { name: 'Fast Swings in Demand', icon: '⛰️', what: 'The fastest rises and falls in demand over 1 or 3 hours — the moments that are hardest for a grid to follow (for example, evenings when solar fades while air conditioners keep running).', key: (i, f) => { const v = D[f.rwin][i]; if (!num(v)) return null; if (f.rdir === 'up' && v < 0) return null; if (f.rdir === 'down' && v > 0) return null; return Math.abs(v); } },
   mix: { name: 'Fuel Mix Shifts', icon: '🔥', what: 'Hours when the share of gas, coal or solar in AZPS\'s generation was unusual for that time of day and year.', key: i => num(D.zm[i]) ? Math.abs(D.zm[i]) : null },
   inter: { name: 'Import Surges & Drops', icon: '🔌', what: 'Hours when AZPS imported unusually much or little power from neighbouring grids.', key: i => num(D.zi[i]) ? Math.abs(D.zi[i]) : null },
-  suspect: { name: 'Questionable Data Hours', icon: '🧪', what: 'Hours where the reported numbers look like <b>glitches</b> rather than real grid behaviour (for example demand jumping 60% for a single hour and then snapping back). We keep these out of every other ranking so they don\'t fool us.', key: i => hard(i) ? 1 : null }
+  suspect: { name: 'Hours Set Aside', icon: '🧪', what: 'Hours where the reported numbers look like <b>glitches</b> rather than real grid behaviour (for example demand jumping 60% for a single hour and then snapping back). We keep these out of every other ranking so they don\'t fool us.', key: i => hard(i) ? 1 : null }
 };
 function ranked(id, f, idx, n) {
   const cfg = INV[id], out = [];
@@ -225,7 +225,7 @@ function renderOverview() {
   if (big) heads.push(`😮 <b>Biggest surprise:</b> ${when(big.i)} — demand came in <b>${fmt(Math.abs(D.err[big.i]))} MW (${Math.abs(D.errp[big.i]).toFixed(0)}%) ${D.err[big.i] > 0 ? 'above' : 'below'}</b> the forecast. <a href="#" data-dd="${big.i}">Open the deep dive →</a>`);
   if (topW) heads.push(`🕵️ <b>Most unusual hour:</b> ${when(topW.i)}, unusual score <b>${D.w[topW.i].toFixed(0)}/100</b> (${scoreLabel(D.w[topW.i])}); ${veryUnusual} hour${veryUnusual === 1 ? '' : 's'} in this period ${veryUnusual === 1 ? 'was' : 'were'} “very unusual” or more${idx.length > 100 && veryUnusual / idx.length > 0.03 ? ` — about ${(veryUnusual / idx.length * 100).toFixed(0)}% of all hours, versus ~1% across the whole record. This is largely because forecast gaps have been much bigger since 2025, so “unusual” is partly about the forecast, not only the grid` : ''}. <a href="#" data-dd="${topW.i}">Open the deep dive →</a>`);
   if (imp != null) heads.push(`🔌 <b>Imports:</b> AZPS brought in about <b>${fmt(imp)} MW</b> from neighbouring grids on average — roughly <b>${impSh.toFixed(0)}%</b> of the power it used.`);
-  heads.push(`🧪 <b>Data trust:</b> ${nq ? `${fmt(nq)} hour${nq === 1 ? '' : 's'} (${(nq / Math.max(1, idx.length) * 100).toFixed(1)}%) had <b>questionable data</b> and ${nq === 1 ? 'was' : 'were'} left out of the rankings.` : 'no hours in this period had questionable data.'}`);
+  heads.push(`🧪 <b>Data trust:</b> ${nq ? `${fmt(nq)} hour${nq === 1 ? '' : 's'} (${(nq / Math.max(1, idx.length) * 100).toFixed(1)}%) had <b>unreliable readings</b> and ${nq === 1 ? 'was' : 'were'} left out of the rankings.` : 'no hours in this period had unreliable readings.'}`);
   const rc = [[2023, 8162, 'aps'], [2024, 8210, 'aps'], [2025, 8631, 'ud']].map(([y, a, s]) => { let m = 0; for (let i = 0; i < N; i++) if (D.yr[i] === y && num(D.d[i]) && !hard(i) && D.d[i] > m) m = D.d[i]; return { y, a, m, s }; });
   el.innerHTML = `
   <div class="ovgrid"><div class="ovmain">
@@ -243,7 +243,7 @@ function renderOverview() {
       <div><b>${fmt(N / 24 / 365.25, 1)} years</b><span>of hourly data, ${META.first_local.slice(0, 4)}–${META.last_local.slice(0, 4)}</span></div>
       <div><b>${fmt(D.d.filter(num).length)}</b><span>hours examined</span></div>
       <div><b>${fmt(allPeak)} MW</b><span>highest hour on record (${dshort(D.ymd[allPeakI])}, ${D.yr[allPeakI]})</span></div>
-      <div><b>${META.hard} hours</b><span>set aside as questionable data</span></div>
+      <div><b>${META.hard} hours</b><span>set aside as unreliable readings</span></div>
     </div>
 
    </div>
@@ -254,12 +254,12 @@ function renderOverview() {
    <div class="ask"><input id="askq" placeholder="Ask about AZPS grid events…"><button class="btn pri" id="askgo">Investigate</button></div><div id="askout" class="help" style="margin-top:6px"></div></div>
 
   <div class="grid g4" style="margin-top:14px">
-   ${kpi('Peak demand', pk != null ? `${fmt(D.d[pk])} MW` : '–', pk != null ? `${dlabel(D.ymd[pk])} · ${hrLabel(D.he[pk])}` : '', '', 'Highest hourly demand in the period (questionable-data hours excluded).', pk != null ? 'i' + pk : '', 'The busiest moment the grid had to serve.')}
+   ${kpi('Peak demand', pk != null ? `${fmt(D.d[pk])} MW` : '–', pk != null ? `${dlabel(D.ymd[pk])} · ${hrLabel(D.he[pk])}` : '', '', 'Highest hourly demand in the period (hours set aside excluded).', pk != null ? 'i' + pk : '', 'The busiest moment the grid had to serve.')}
    ${kpi('Average demand', cl.length ? `${fmt(mean(cl.map(i => D.d[i])))} MW` : '–', 'across every hour in the period', '', 'Mean of hourly demand.', '', 'The everyday load; peaks sit well above it, especially in summer.')}
    ${kpi('Typical forecast error', st ? `${st.mape.toFixed(1)}%` : '–', st ? `≈ ${fmt(st.mae)} MW per hour` : '', st && st.mape > 6 ? 'warn' : 'ok', 'Technically MAPE: the average size of the gap, as a % of the forecast, ignoring direction.', '', 'Smaller is better. Before 2025 this was around 3.5%.')}
    ${kpi('Forecast leaning', st ? `${st.bias > 0 ? 'Runs low' : 'Runs high'} ${fmt(Math.abs(st.bias))} MW` : '–', st ? `${st.under} hours ≥5% above · ${st.over} ≥5% below forecast` : '', '', 'Average signed gap (bias). Positive = demand usually higher than forecast.', '', 'Shows whether errors are one-sided rather than random.')}
    ${kpi('Very unusual hours', fmt(veryUnusual), `of ${fmt(idx.length)} hours in the period`, 'warn', 'Hours with an unusual score at or above the 99th percentile of the whole 2019–2026 record.', 'inv:weird', 'Hours worth a closer look. Click to see them.')}
-   ${kpi('Questionable-data hours', fmt(nq), 'left out of rankings', nq ? 'warn' : 'ok', 'Hours where reported numbers look like glitches.', 'inv:suspect', 'Tells you how much to trust the period\'s numbers.')}
+   ${kpi('Hours set aside', fmt(nq), 'left out of rankings', nq ? 'warn' : 'ok', 'Hours where reported numbers look like glitches.', 'inv:suspect', 'Readings that looked like errors, so they were ignored. Fewer = cleaner results.')}
   </div>
 
   <div class="card" style="margin-top:14px"><h3>Demand vs the day-ahead forecast</h3><div class="help" id="tlnote"></div><div id="chTl" class="chart tall"></div></div>
@@ -290,7 +290,7 @@ function renderOverview() {
    <dt>🔮 Forecast</dt><dd>AZPS's prediction, made the day before.</dd>
    <dt>📏 Forecast gap</dt><dd>Actual − forecast. <span class="up">+</span> = used more, <span class="dn">−</span> = less.</dd>
    <dt>🕵️ Unusual score</dt><dd>0–100. How rare an hour is vs similar hours. ${Q.p99.toFixed(0)}+ = very unusual.</dd>
-   <dt>⚠️ Questionable data</dt><dd>Numbers that look like glitches; kept out of rankings.</dd>
+   <dt>⚠️ Unreliable readings</dt><dd>Numbers that look like glitches; kept out of rankings.</dd>
    <dt>🕒 Times</dt><dd>One-hour blocks, Arizona time ("5–6 PM"). No daylight saving.</dd></dl>
    <div class="mini">Hover any dotted-underlined word for more.</div></aside></div>`;
   drawMap($('#map'), `${fmt(D.d[end])} MW`);
@@ -350,11 +350,11 @@ function ask() {
   else if (/below (the )?forecast|over[- ]?forecast|lower than (the )?forecast|never materi/.test(q)) inv = 'over';
   else if (/swing|ramp|steep|fastest|rapid/.test(q)) inv = 'ramp';
   else if (/bias|systematic|accura|peak|heatmap|worst hour|error rate|forecast/.test(q) && !/unusual|weird/.test(q)) go = 'forecast';
-  else if (/questionable|suspect|bad data|data quality|artifact|glitch/.test(q)) inv = 'suspect';
+  else if (/questionable|unreliable|set aside|suspect|bad data|data quality|artifact|glitch/.test(q)) inv = 'suspect';
   else if (/interchange|import|export|flow/.test(q)) inv = 'inter';
   else if (/mix|solar|gas|coal|fuel/.test(q)) inv = 'mix';
   else if (/weird|unusual|strange|anomal|odd|notable|interesting/.test(q)) inv = 'weird';
-  if (!inv && !go) { $('#askout').innerHTML = '🤔 I can match questions about: most unusual hours, demand above/below forecast, fast swings, fuel mix, imports, questionable data, or forecast accuracy/bias. Try one of those words.'; return; }
+  if (!inv && !go) { $('#askout').innerHTML = '🤔 I can match questions about: most unusual hours, demand above/below forecast, fast swings, fuel mix, imports, unreliable readings, or forecast accuracy/bias. Try one of those words.'; return; }
   const nm = q.match(/\b(\d{1,3})\b(?!\s*(days?|years?))/); if (nm && +nm[1] > 0 && !/^20\d\d$/.test(nm[1])) { f.n = Math.min(+nm[1], 100); notes.push(`top ${f.n}`); }
   for (const s of Object.keys(SEASONS)) if (q.includes(s)) { f.season = s; notes.push(s); }
   for (const t of ['morning', 'afternoon', 'evening', 'night']) if (q.includes(t)) { f.tod = t; notes.push(t); }
@@ -388,7 +388,7 @@ function renderInvestigate() {
       <label>Show ${sel('n', [[10, 'Top 10'], [20, 'Top 20'], [50, 'Top 50'], [100, 'Top 100']])}</label>
       ${id === 'under' || id === 'over' ? `<label>Rank by ${sel('rank', [['mw', 'Size in MW'], ['pct', 'Size in %']])}</label>` : ''}
       ${id === 'ramp' ? `<label>Over ${sel('rwin', [['r1', '1 hour'], ['r3', '3 hours']])}</label><label>Direction ${sel('rdir', [['both', 'Rise or fall'], ['up', 'Rises'], ['down', 'Falls']])}</label>` : ''}
-      ${id !== 'suspect' ? `<label><input type="checkbox" id="incs" ${f.suspect ? 'checked' : ''}> include questionable-data hours</label>` : ''}
+      ${id !== 'suspect' ? `<label><input type="checkbox" id="incs" ${f.suspect ? 'checked' : ''}> include hours set aside</label>` : ''}
     </div>
     <div id="invtable"></div></div>
    <div class="grid g2" style="margin-top:14px"><div class="card"><h3>What time of day do these cluster at?</h3><div class="help">Count of the top 150 hits by hour of the day.</div><div id="chHits" class="chart short"></div></div>
@@ -441,11 +441,11 @@ function renderForecast() {
   plot('chTrend', [{ type: 'bar', x: mx, y: mape, name: 'Typical error (%)', marker: { color: '#55a8ff' } }, { x: mx, y: mbias, name: 'Leaning (%; above 0 = demand higher than forecast)', line: { color: '#ffb547', width: 2 }, mode: 'lines+markers', marker: { size: 4 } }], { yaxis: { title: '% of forecast' }, xaxis: { title: 'Month' } });
   const days = idx.length / 24;
   if (days <= 62) {
-    $('#tlnote').innerHTML = 'Hourly view. Click a point to open its deep dive. Red ✕ marks hours with questionable data (their glitchy values are hidden so they do not distort the chart).'; const x = idx.map(startStr);
+    $('#tlnote').innerHTML = 'Hourly view. Click a point to open its deep dive. Red ✕ marks hours with unreliable readings (their glitchy values are hidden so they do not distort the chart).'; const x = idx.map(startStr);
     plot('chFc', [
       { x, y: idx.map(i => D.f[i]), name: 'Forecast', line: { color: '#ffb547', width: 1.6 }, customdata: idx },
       { x, y: idx.map(i => hard(i) ? null : D.d[i]), name: 'Actual demand', line: { color: '#55a8ff', width: 1.8 }, fill: 'tonexty', fillcolor: 'rgba(255,111,111,.18)', customdata: idx },
-      { x: idx.filter(hard).map(startStr), y: idx.filter(hard).map(i => D.bm[i] != null ? D.bm[i] : D.f[i]), mode: 'markers', name: 'Questionable data (value hidden)', marker: { color: '#ff6f6f', symbol: 'x', size: 9 }, customdata: idx.filter(hard), hovertemplate: 'Reported value looks like a glitch<extra></extra>' }
+      { x: idx.filter(hard).map(startStr), y: idx.filter(hard).map(i => D.bm[i] != null ? D.bm[i] : D.f[i]), mode: 'markers', name: 'Unreliable readings (value hidden)', marker: { color: '#ff6f6f', symbol: 'x', size: 9 }, customdata: idx.filter(hard), hovertemplate: 'Reported value looks like a glitch<extra></extra>' }
     ], { yaxis: { title: 'Megawatts (MW), hourly' }, xaxis: { title: 'Arizona time (start of each hour)' } }, openDeepDive);
   } else {
     const byDay = {}; idx.forEach(i => (byDay[D.ymd[i]] = byDay[D.ymd[i]] || []).push(i));
@@ -506,7 +506,7 @@ function headline(i) {
 }
 function evidence(i) {
   const E = [], d = D.d[i], f = D.f[i], se = seasonOf(D.mon[i]);
-  if (hard(i)) E.push({ k: 'fact', t: 'Data check', x: `This hour is flagged as <b>questionable data</b> (${flagWhy(i)}). Reported demand was ${fmt(D.dr[i])} MW (EIA-corrected: ${fmt(D.d[i])} MW) versus about ${fmt(D.bm[i])} MW typical for that time. It is probably a reporting glitch, so it is left out of rankings and statistics.` });
+  if (hard(i)) E.push({ k: 'fact', t: 'Data check', x: `This hour is flagged as <b>unreliable readings</b> (${flagWhy(i)}). Reported demand was ${fmt(D.dr[i])} MW (EIA-corrected: ${fmt(D.d[i])} MW) versus about ${fmt(D.bm[i])} MW typical for that time. It is probably a reporting glitch, so it is left out of rankings and statistics.` });
   E.push({ k: 'fact', t: '1 · What happened', x: num(f) && num(d) ? `Demand was <b>${fmt(d)} MW</b>; the day-ahead forecast was <b>${fmt(f)} MW</b>. Gap: <b>${sgn(D.err[i])} MW (${pct(D.errp[i])})</b> — ${D.err[i] > 0 ? 'customers used more than predicted' : 'customers used less than predicted'}.` : `Demand was ${fmt(d)} MW; there is <b>no valid forecast</b> for this hour in the data.` });
   if (num(D.pa[i])) E.push({ k: 'calc', t: '2 · How rare is it?', x: `Among all ${se} hours at ${hrLabel(D.he[i])} since 2019, only about <b>${oneIn(D.pa[i])}</b> has a bigger gap (larger than ${D.pa[i].toFixed(1)}% of them).` });
   if (num(D.zd[i])) E.push({ k: 'calc', t: '2 · How rare is it?', x: `Demand itself was <b>${strength(D.zd[i])}</b> than normal for this time of day, season and day type. Typical range (middle 80% of ${D.bn[i]} similar hours): ${fmt(D.bl[i])}–${fmt(D.bh[i])} MW; the middle value is ${fmt(D.bm[i])} MW.` });
@@ -547,15 +547,15 @@ function renderDeepDive() {
    <div class="sum">${headline(i)}</div>
    <div class="grid g4">
      <div><div class="mini">${def('Forecast', 'What AZPS predicted the day before.')}</div><div class="big">${fmt(D.f[i])} <span class="mini">MW</span></div></div>
-     <div><div class="mini">Actual demand ${hard(i) ? '(questionable)' : ''}</div><div class="big">${fmt(D.d[i])} <span class="mini">MW</span></div><div class="mini">as first reported: ${fmt(D.dr[i])} MW</div></div>
+     <div><div class="mini">Actual demand ${hard(i) ? '(unreliable reading)' : ''}</div><div class="big">${fmt(D.d[i])} <span class="mini">MW</span></div><div class="mini">as first reported: ${fmt(D.dr[i])} MW</div></div>
      <div><div class="mini">${def('Forecast gap', 'Actual minus forecast.')}</div><div class="big ${D.err[i] > 0 ? 'up' : 'dn'}">${num(D.err[i]) ? sgn(D.err[i]) : '–'} <span class="mini">MW · ${pct(D.errp[i])}</span></div><div class="mini">${num(D.err[i]) ? (D.err[i] > 0 ? 'demand ABOVE forecast' : 'demand BELOW forecast') : 'no valid forecast'}</div></div>
-     <div><div class="mini">${def('Unusual score', '0–100. See the Investigations tab for how it is built.')}</div><div class="big warn">${num(D.w[i]) ? D.w[i].toFixed(0) : '–'}<span class="mini"> / 100</span></div><div class="mini">${num(D.w[i]) ? scoreLabel(D.w[i]) + ' · ' + D.ns[i] + ' of 5 checks strongly unusual' : 'excluded: questionable data'}</div></div>
+     <div><div class="mini">${def('Unusual score', '0–100. See the Investigations tab for how it is built.')}</div><div class="big warn">${num(D.w[i]) ? D.w[i].toFixed(0) : '–'}<span class="mini"> / 100</span></div><div class="mini">${num(D.w[i]) ? scoreLabel(D.w[i]) + ' · ' + D.ns[i] + ' of 5 checks strongly unusual' : 'excluded: unreliable readings'}</div></div>
    </div>
    <div style="margin-top:10px">${chips(i)}</div>
    <div class="mini" style="margin-top:6px">${dj != null ? `That day's busiest hour: ${fmt(DAILY.a_peak[dj])} MW at ${hrLabel(DAILY.a_he[dj])}, versus a forecast peak of ${fmt(DAILY.f_peak[dj])} MW at ${hrLabel(DAILY.f_he[dj])}.` : ''}</div>
   </div>
   <div class="grid g2" style="margin-top:14px">
-   <div class="card"><h3>The 48 hours around it</h3><div id="chTl" class="chart tall"></div><div class="mini">Grey band = where demand usually sits (middle 80%) at that time of day, season and day type. Gaps in the blue line = questionable data.</div></div>
+   <div class="card"><h3>The 48 hours around it</h3><div id="chTl" class="chart tall"></div><div class="mini">Grey band = where demand usually sits (middle 80%) at that time of day, season and day type. Gaps in the blue line = unreliable readings.</div></div>
    <div class="card"><h3>The evidence trail</h3><div class="help">From hard facts to cautious interpretation. Blue = fact · green = calculation · amber = happened at the same time · purple = interpretation · grey = unknown.</div><div style="max-height:470px;overflow:auto">${ev.E.map(e => `<div class="ev ${e.k}"><div class="t">${e.t}</div>${e.x}</div>`).join('')}</div></div>
   </div>
   <div class="grid g3" style="margin-top:14px">
@@ -564,7 +564,7 @@ function renderDeepDive() {
    <div class="card"><h3>Imports ±24 h</h3><div class="help">Above zero = AZPS bringing power in.</div><div id="chIc" class="chart short"></div></div>
   </div>
   <div class="grid g2" style="margin-top:14px">
-   <div class="card"><h3>Days that looked like this one</h3>${tw && tw.list.length ? `<div class="help">The three past days whose 24-hour demand <i>shape</i> was most similar (each day divided by its own average).</div><div id="chTw" class="chart short"></div><div class="mini">${tw.list.map(t => `<b>${dlabel(t.y)}</b> (avg ${fmt(t.p.m)} MW)`).join(' · ')}. ${tw.list[0].d > 0.5 ? 'No close match — this day looks unlike anything else in the record.' : 'A close match exists, so the shape of the day itself isn\'t unprecedented.'}</div>` : '<p class="help">Needs a day with at most 3 questionable hours.</p>'}</div>
+   <div class="card"><h3>Days that looked like this one</h3>${tw && tw.list.length ? `<div class="help">The three past days whose 24-hour demand <i>shape</i> was most similar (each day divided by its own average).</div><div id="chTw" class="chart short"></div><div class="mini">${tw.list.map(t => `<b>${dlabel(t.y)}</b> (avg ${fmt(t.p.m)} MW)`).join(' · ')}. ${tw.list[0].d > 0.5 ? 'No close match — this day looks unlike anything else in the record.' : 'A close match exists, so the shape of the day itself isn\'t unprecedented.'}</div>` : '<p class="help">Needs a day with at most 3 hours set aside.</p>'}</div>
    <div class="card"><h3>Weather</h3><div class="banner info">☁ Not in this version. Next step: hourly Phoenix-area temperature, to show whether demand was unusual <i>even after accounting for the heat</i>.</div>
     <h3 style="margin-top:12px">Can we trust the numbers?</h3><div id="dqp"></div></div>
   </div>`;
@@ -588,7 +588,7 @@ function renderDeepDive() {
   plot('chIc', [{ x, y: ix.map(k => D.ic[k] == null ? null : -D.ic[k]), line: { color: '#4fd8a8', width: 2 }, name: 'Net imports' }], { yaxis: { title: 'MW' }, margin: { l: 55, r: 8, t: 10, b: 40 }, shapes: [{ type: 'line', x0: startStr(i), x1: startStr(i), y0: 0, y1: 1, yref: 'paper', line: { color: '#ff6f6f', width: 1.5, dash: 'dot' } }] });
   if (tw && tw.list.length) plot('chTw', [{ x: [...Array(24).keys()].map(h => h + 1), y: tw.me.n, name: dlabel(D.ymd[i]) + ' (this day)', line: { color: '#ff6f6f', width: 3 } }, ...tw.list.map(t => ({ x: [...Array(24).keys()].map(h => h + 1), y: t.p.n, name: dlabel(t.y), line: { width: 1.6, dash: 'dot' } }))], { xaxis: { title: 'Time of day (start of hour)', tickvals: [1, 4, 7, 10, 13, 16, 19, 22], ticktext: [1, 4, 7, 10, 13, 16, 19, 22].map(h => h12(h - 1)) }, yaxis: { title: 'demand ÷ that day\'s average' }, margin: { l: 55, r: 8, t: 10, b: 40 }, legend: { orientation: 'h', y: -0.3 } });
   const fl = D.fl[i], names = [[F.MISSING, 'No demand value was reported'], [F.LOW, 'Demand implausibly low (≤ 500 MW)'], [F.SPIKE_D, 'Demand jumps away from the hours before and after'], [F.SPIKE_G, 'Generation spikes for a single hour'], [F.FC_INV, 'Forecast missing or zero (treated as no forecast)'], [F.BAL, 'Supply doesn\'t add up: generation − exports ≠ demand by more than 200 MW and 10%'], [F.ADJ, 'EIA replaced the raw demand value']];
-  $('#dqp').innerHTML = `<div class="banner ${hard(i) ? 'bad' : fl ? 'mid' : 'good'}">${hard(i) ? '⚠ Questionable — excluded from rankings' : fl ? 'Some cautions below' : '✓ No data warnings for this hour'}</div>
+  $('#dqp').innerHTML = `<div class="banner ${hard(i) ? 'bad' : fl ? 'mid' : 'good'}">${hard(i) ? '⚠ Unreliable reading — excluded from rankings' : fl ? 'Some cautions below' : '✓ No data warnings for this hour'}</div>
    <ul class="tight">${names.filter(([bt]) => fl & bt).map(([, n]) => `<li>${n}</li>`).join('') || '<li class="mut">no checks fired</li>'}</ul>
    <div class="mini">As first reported ${fmt(D.dr[i])} MW · EIA-corrected ${fmt(D.d[i])} MW · generation ${fmt(D.ng[i])} MW · net imports ${fmt(num(D.ic[i]) ? -D.ic[i] : null)} MW · mismatch ${sgn(D.res[i])} MW</div>
    ${(fl & F.BAL) && D.yr[i] <= 2021 ? '<div class="mini warn" style="margin-top:4px">In 2019 – early 2021 nuclear output is missing from AZPS reports, which explains why supply doesn\'t add up in this period. It is a reporting gap, not a physical problem.</div>' : ''}`;
@@ -600,7 +600,7 @@ function exportCsv(i) {
 }
 function exportMd(i, ev) {
   const strip = h => h.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
-  const s = `# AZ Grid Detective — event summary\n\n**${when(i)}** (Arizona time) · AZPS balancing authority\n\n${strip(headline(i))}\n\n| Item | Value |\n|---|---|\n| Day-ahead forecast | ${fmt(D.f[i])} MW |\n| Actual demand (EIA-corrected) | ${fmt(D.d[i])} MW (first reported ${fmt(D.dr[i])}) |\n| Forecast gap | ${sgn(D.err[i])} MW (${pct(D.errp[i])}) |\n| Unusual score | ${num(D.w[i]) ? D.w[i].toFixed(0) + ' / 100 (' + scoreLabel(D.w[i]) + ')' : 'n/a (questionable data)'} |\n\n## Evidence trail\n\n${ev.E.map(e => `- **${strip(e.t)}** — ${strip(e.x)}`).join('\n')}\n\n_Source: U.S. EIA Form EIA-930 hourly data (public). Patterns shown are associations, not proven causes. Generated by AZ Grid Detective prototype, data built ${META.built}._\n`;
+  const s = `# AZ Grid Detective — event summary\n\n**${when(i)}** (Arizona time) · AZPS balancing authority\n\n${strip(headline(i))}\n\n| Item | Value |\n|---|---|\n| Day-ahead forecast | ${fmt(D.f[i])} MW |\n| Actual demand (EIA-corrected) | ${fmt(D.d[i])} MW (first reported ${fmt(D.dr[i])}) |\n| Forecast gap | ${sgn(D.err[i])} MW (${pct(D.errp[i])}) |\n| Unusual score | ${num(D.w[i]) ? D.w[i].toFixed(0) + ' / 100 (' + scoreLabel(D.w[i]) + ')' : 'n/a (unreliable readings)'} |\n\n## Evidence trail\n\n${ev.E.map(e => `- **${strip(e.t)}** — ${strip(e.x)}`).join('\n')}\n\n_Source: U.S. EIA Form EIA-930 hourly data (public). Patterns shown are associations, not proven causes. Generated by AZ Grid Detective prototype, data built ${META.built}._\n`;
   download(`az_grid_detective_${ymdStr(D.ymd[i])}_${hrLabel(D.he[i]).replace(/[ –]/g, '')}.md`, s, 'text/markdown');
 }
 
@@ -627,21 +627,21 @@ function renderAbout() {
     <li>Demand grew from ~3.4 GW average (2019) to ~4.8 GW (2026), so demand is scaled by a rolling one-year level before comparing years.</li></ul></div>
   </div>
   <div class="card" style="margin-top:14px"><h3>Glossary</h3><div class="grid g3">
-   ${[['Balancing authority (BA)', 'The organisation that keeps electricity supply and demand balanced for an area. AZPS is Arizona Public Service\'s. It is not the whole state: other utilities such as SRP and TEP are separate.'], ['MW (megawatt)', 'A rate of power. 1 MW ≈ 160 Arizona homes (APS).'], ['Day-ahead forecast', 'AZPS\'s prediction, made the day before, of demand for each hour.'], ['Forecast gap', 'Actual demand minus forecast. + = more than predicted, − = less.'], ['Typical error (MAPE)', 'Average size of the gap as a % of the forecast, ignoring direction.'], ['Leaning (bias)', 'Average signed gap: shows whether errors lean one way.'], ['Unusual score', '0–100 blend of five checks versus similar past hours. Not a measure of harm.'], ['Normal spread', 'The typical amount similar hours vary. “Strongly higher” = 3–5 spreads above typical; “extremely” = 5+. (Technically a robust z-score.)'], ['Similar hours', 'Same time of day, same day type (weekday/weekend), within ±15 days of the date, across the years.'], ['Swing', 'How much demand changed over 1–3 hours.'], ['Net imports', 'Power flowing into AZPS from neighbouring grids minus power flowing out.'], ['Questionable data', 'Hours whose numbers look like glitches; excluded from rankings.']].map(([t, d]) => `<div class="term"><div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div></div>
+   ${[['Balancing authority (BA)', 'The organisation that keeps electricity supply and demand balanced for an area. AZPS is Arizona Public Service\'s. It is not the whole state: other utilities such as SRP and TEP are separate.'], ['MW (megawatt)', 'A rate of power. 1 MW ≈ 160 Arizona homes (APS).'], ['Day-ahead forecast', 'AZPS\'s prediction, made the day before, of demand for each hour.'], ['Forecast gap', 'Actual demand minus forecast. + = more than predicted, − = less.'], ['Typical error (MAPE)', 'Average size of the gap as a % of the forecast, ignoring direction.'], ['Leaning (bias)', 'Average signed gap: shows whether errors lean one way.'], ['Unusual score', '0–100 blend of five checks versus similar past hours. Not a measure of harm.'], ['Normal spread', 'The typical amount similar hours vary. “Strongly higher” = 3–5 spreads above typical; “extremely” = 5+. (Technically a robust z-score.)'], ['Similar hours', 'Same time of day, same day type (weekday/weekend), within ±15 days of the date, across the years.'], ['Swing', 'How much demand changed over 1–3 hours.'], ['Net imports', 'Power flowing into AZPS from neighbouring grids minus power flowing out.'], ['Unreliable readings', 'Hours whose numbers look like glitches; excluded from rankings.']].map(([t, d]) => `<div class="term"><div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div></div>
   <div class="grid g2" style="margin-top:14px">
-   <div class="card"><h3>Questionable-data flags, by year (hours)</h3><div class="scroll" style="max-height:300px"><table><tr><th>Check</th>${yrs.map(y => `<th>${y}</th>`).join('')}<th>Total</th></tr>${Object.keys(M.flag_by_year).map(k => `<tr><td>${flagLabel[k]}</td>${yrs.map(y => `<td>${fmt(M.flag_by_year[k][y])}</td>`).join('')}<td><b>${fmt(M.flags[k])}</b></td></tr>`).join('')}</table></div>
-    <div class="mini" style="margin-top:6px"><b>${fmt(M.hard)}</b> hours are “hard” questionable (no demand, ≤500 MW, a spike or plateau, or a generation spike) and are excluded from rankings and statistics. The other flags only add a caution label.</div></div>
+   <div class="card"><h3>Unreliable-reading flags, by year (hours)</h3><div class="scroll" style="max-height:300px"><table><tr><th>Check</th>${yrs.map(y => `<th>${y}</th>`).join('')}<th>Total</th></tr>${Object.keys(M.flag_by_year).map(k => `<tr><td>${flagLabel[k]}</td>${yrs.map(y => `<td>${fmt(M.flag_by_year[k][y])}</td>`).join('')}<td><b>${fmt(M.flags[k])}</b></td></tr>`).join('')}</table></div>
+    <div class="mini" style="margin-top:6px"><b>${fmt(M.hard)}</b> hours are “hard” unreliable (no demand, ≤500 MW, a spike or plateau, or a generation spike) and are excluded from rankings and statistics. The other flags only add a caution label.</div></div>
    <div class="card"><h3>Average megawatts by source and year (as reported)</h3><div class="scroll" style="max-height:300px"><table><tr><th>Source</th>${yrs.map(y => `<th>${y}</th>`).join('')}</tr>${FUEL.map(f => `<tr><td><span class="chip" style="border-color:${FCOL[f]}">${FNAME[f]}</span></td>${yrs.map(y => `<td>${M.fuel_mean[f][y] == null ? '–' : fmt(M.fuel_mean[f][y])}</td>`).join('')}</tr>`).join('')}</table></div><div class="mini">“–” = not reported that year. Reported generation excludes some resources (e.g. most rooftop solar).</div></div>
   </div>
   <div class="card" style="margin-top:14px"><h3>How the calculations work</h3><div class="grid g2">
    <div><h4>Forecast measures</h4><ul class="tight"><li><b>Forecast gap (MW)</b> = actual − forecast. <b>Gap %</b> = gap ÷ forecast (forecasts ≤ ${p.FC_MIN_VALID} MW count as missing).</li><li><b>Typical error</b> = average |gap %|; <b>leaning</b> = average signed gap.</li><li><b>How rare</b> = rank of |gap %| among all hours with the same time of day and season.</li><li><b>Streak</b> = consecutive hours with |gap| ≥ ${p.MISS_PCT}% in the same direction.</li></ul>
     <h4>Similar hours (the baseline)</h4><ul class="tight"><li>Same hour, same day type, ±${p.POOL_DOY} days of the date, all years (demand, gap, swings) or same year ±${p.POOL_YEARS_MIX} (fuel mix, imports).</li><li>“Normal spread” uses the median and median absolute deviation, so a few extreme hours don't distort it. Holidays are not yet treated separately.</li></ul></div>
    <div><h4>Unusual score</h4><ul class="tight"><li>Each of five checks → 0–100 via <code>100·(1−e<sup>−spread/4</sup>)</code>.</li><li>Score = weighted blend: demand ${p.WEIGHTS.d * 100}%, forecast gap ${p.WEIGHTS.f * 100}%, swing speed ${p.WEIGHTS.r * 100}%, fuel mix ${p.WEIGHTS.m * 100}%, imports ${p.WEIGHTS.i * 100}%.</li><li>Labels: “unusual” = top 10% of the record (score ≥ ${Q.p90.toFixed(0)}), “very unusual” = top 1% (≥ ${Q.p99.toFixed(0)}), “extremely” = top 0.1% (≥ ${Q.p999.toFixed(0)}).</li><li><b>The weights are a first prototype choice, not a truth</b> — an analyst should review them.</li></ul>
-    <h4>Questionable-data rules</h4><ul class="tight"><li>No demand, or ≤ ${p.DEMAND_MIN_VALID} MW.</li><li>Jumps &gt; ${p.SPIKE_FRAC * 100}% away from <i>both</i> neighbouring hours.</li><li>&gt; ${p.BLOCK_FRAC * 100}% from the median of the surrounding 13 hours.</li><li>One-hour generation spike.</li><li>Soft caution: generation − exports ≠ demand by more than ${p.BALANCE_ABS} MW and ${p.BALANCE_FRAC * 100}%.</li></ul></div></div></div>
+    <h4>Unreliable-reading rules</h4><ul class="tight"><li>No demand, or ≤ ${p.DEMAND_MIN_VALID} MW.</li><li>Jumps &gt; ${p.SPIKE_FRAC * 100}% away from <i>both</i> neighbouring hours.</li><li>&gt; ${p.BLOCK_FRAC * 100}% from the median of the surrounding 13 hours.</li><li>One-hour generation spike.</li><li>Soft caution: generation − exports ≠ demand by more than ${p.BALANCE_ABS} MW and ${p.BALANCE_FRAC * 100}%.</li></ul></div></div></div>
   <div class="card" style="margin-top:14px"><h3>Honest limits</h3><ul class="tight">
    <li>Weather, neighbour-by-neighbour flows, holidays and news/event context are <b>not included yet</b>; the Deep Dive says so instead of guessing.</li>
    <li>We say “happened at the same time” and “plausible contributor”, never “caused”. Unusual ≠ wrong.</li>
-   <li>Our questionable-data rules are heuristics: a real extreme could be mis-flagged, and some bad values may slip through.</li>
+   <li>Our unreliable-reading rules are heuristics: a real extreme could be mis-flagged, and some bad values may slip through.</li>
    <li>EIA data are largely as reported by each utility and can be revised later. This is a local prototype, not a production system.</li>
    <li>Calculation checks (17 independent recomputations plus an injected-anomaly test) are recorded in <code>docs/progress.md</code>.</li></ul></div>`;
 }
