@@ -1,0 +1,488 @@
+{
+ "built": "2026-12-17 21:47",
+ "rows": 69792,
+ "first_local": "2019-01-01 01:00",
+ "last_local": "2026-12-18 00:00",
+ "freshness": {
+  "demand": "2026-12-17 00:00",
+  "forecast": "2026-12-18 00:00",
+  "generation": "2026-12-17 00:00",
+  "interchange": "2026-12-17 00:00",
+  "neighbor_interchange": null,
+  "weather": null
+ },
+ "flags": {
+  "missing": 24,
+  "low": 3,
+  "spike_d": 53,
+  "spike_g": 72,
+  "fc_invalid": 312,
+  "balance": 4369,
+  "eia_adjusted": 63
+ },
+ "flag_by_year": {
+  "missing": {
+   "2019": 0,
+   "2020": 0,
+   "2021": 0,
+   "2022": 0,
+   "2023": 0,
+   "2024": 0,
+   "2025": 0,
+   "2026": 24
+  },
+  "low": {
+   "2019": 3,
+   "2020": 0,
+   "2021": 0,
+   "2022": 0,
+   "2023": 0,
+   "2024": 0,
+   "2025": 0,
+   "2026": 0
+  },
+  "spike_d": {
+   "2019": 6,
+   "2020": 4,
+   "2021": 4,
+   "2022": 5,
+   "2023": 10,
+   "2024": 11,
+   "2025": 2,
+   "2026": 11
+  },
+  "spike_g": {
+   "2019": 1,
+   "2020": 3,
+   "2021": 3,
+   "2022": 6,
+   "2023": 11,
+   "2024": 6,
+   "2025": 13,
+   "2026": 29
+  },
+  "fc_invalid": {
+   "2019": 264,
+   "2020": 24,
+   "2021": 24,
+   "2022": 0,
+   "2023": 0,
+   "2024": 0,
+   "2025": 0,
+   "2026": 0
+  },
+  "balance": {
+   "2019": 699,
+   "2020": 3650,
+   "2021": 0,
+   "2022": 0,
+   "2023": 2,
+   "2024": 1,
+   "2025": 4,
+   "2026": 13
+  },
+  "eia_adjusted": {
+   "2019": 16,
+   "2020": 26,
+   "2021": 0,
+   "2022": 0,
+   "2023": 2,
+   "2024": 1,
+   "2025": 0,
+   "2026": 18
+  }
+ },
+ "bal_nuc_missing": 4322,
+ "bal_resid_mean": -4147.723044886627,
+ "hard": 120,
+ "params": {
+  "FC_MIN_VALID": 500,
+  "DEMAND_MIN_VALID": 500,
+  "SPIKE_FRAC": 0.25,
+  "BLOCK_FRAC": 0.35,
+  "BALANCE_ABS": 200,
+  "BALANCE_FRAC": 0.1,
+  "MISS_PCT": 5.0,
+  "POOL_DOY": 15,
+  "POOL_YEARS_MIX": 1,
+  "WEIGHTS": {
+   "d": 0.3,
+   "f": 0.25,
+   "r": 0.15,
+   "m": 0.15,
+   "i": 0.15
+  }
+ },
+ "flag_bits": [
+  "missing",
+  "low",
+  "spike_d",
+  "spike_g",
+  "fc_invalid",
+  "balance",
+  "eia_adjusted"
+ ],
+ "fuel_groups": {
+  "coal": [
+   "Coal"
+  ],
+  "gas": [
+   "Natural Gas"
+  ],
+  "nuclear": [
+   "Nuclear"
+  ],
+  "solar": [
+   "Solar",
+   "Solar without Integrated Battery Storage",
+   "Solar witho Integrated Battery Storage"
+  ],
+  "wind": [
+   "Wind",
+   "Wind without Integrated Battery Storage",
+   "Wind with Integrated Battery Storage"
+  ],
+  "hydro": [
+   "Hydropower and Pumped Storage",
+   "Hydropower Excluding Pumped Storage",
+   "Pumped Storage "
+  ],
+  "battery": [
+   "Battery Storage",
+   "Other Energy Storage",
+   "Unknown Energy Storage"
+  ],
+  "other": [
+   "All Petroleum Products",
+   "Other Fuel Sources",
+   "Unknown Fuel Sources",
+   "Geothermal"
+  ]
+ },
+ "fuel_cov": {
+  "coal": {
+   "2019": 1.0,
+   "2020": 1.0,
+   "2021": 1.0,
+   "2022": 1.0,
+   "2023": 1.0,
+   "2024": 1.0,
+   "2025": 1.0,
+   "2026": 1.0
+  },
+  "gas": {
+   "2019": 1.0,
+   "2020": 1.0,
+   "2021": 1.0,
+   "2022": 1.0,
+   "2023": 1.0,
+   "2024": 1.0,
+   "2025": 1.0,
+   "2026": 1.0
+  },
+  "nuclear": {
+   "2019": 0.92,
+   "2020": 0.0,
+   "2021": 0.63,
+   "2022": 0.99,
+   "2023": 1.0,
+   "2024": 1.0,
+   "2025": 1.0,
+   "2026": 1.0
+  },
+  "solar": {
+   "2019": 1.0,
+   "2020": 1.0,
+   "2021": 1.0,
+   "2022": 1.0,
+   "2023": 1.0,
+   "2024": 1.0,
+   "2025": 1.0,
+   "2026": 1.0
+  },
+  "wind": {
+   "2019": 1.0,
+   "2020": 1.0,
+   "2021": 1.0,
+   "2022": 1.0,
+   "2023": 1.0,
+   "2024": 1.0,
+   "2025": 1.0,
+   "2026": 1.0
+  },
+  "hydro": {
+   "2019": 1.0,
+   "2020": 1.0,
+   "2021": 1.0,
+   "2022": 1.0,
+   "2023": 1.0,
+   "2024": 1.0,
+   "2025": 1.0,
+   "2026": 1.0
+  },
+  "battery": {
+   "2019": 0.0,
+   "2020": 0.0,
+   "2021": 0.0,
+   "2022": 0.0,
+   "2023": 0.0,
+   "2024": 0.0,
+   "2025": 0.79,
+   "2026": 1.0
+  },
+  "other": {
+   "2019": 1.0,
+   "2020": 1.0,
+   "2021": 1.0,
+   "2022": 1.0,
+   "2023": 1.0,
+   "2024": 1.0,
+   "2025": 1.0,
+   "2026": 1.0
+  }
+ },
+ "fuel_mean": {
+  "coal": {
+   "2019": 1134.0,
+   "2020": 644.0,
+   "2021": 849.0,
+   "2022": 1092.0,
+   "2023": 806.0,
+   "2024": 884.0,
+   "2025": 762.0,
+   "2026": 765.0
+  },
+  "gas": {
+   "2019": 1044.0,
+   "2020": 1220.0,
+   "2021": 1106.0,
+   "2022": 1007.0,
+   "2023": 1055.0,
+   "2024": 1014.0,
+   "2025": 1167.0,
+   "2026": 1158.0
+  },
+  "nuclear": {
+   "2019": 3613.0,
+   "2020": null,
+   "2021": 0.0,
+   "2022": 0.0,
+   "2023": 0.0,
+   "2024": 0.0,
+   "2025": 0.0,
+   "2026": 0.0
+  },
+  "solar": {
+   "2019": 201.0,
+   "2020": 196.0,
+   "2021": 191.0,
+   "2022": 187.0,
+   "2023": 197.0,
+   "2024": 340.0,
+   "2025": 590.0,
+   "2026": 763.0
+  },
+  "wind": {
+   "2019": 0.0,
+   "2020": 0.0,
+   "2021": 40.0,
+   "2022": 118.0,
+   "2023": 193.0,
+   "2024": 220.0,
+   "2025": 198.0,
+   "2026": 344.0
+  },
+  "hydro": {
+   "2019": 0.0,
+   "2020": 0.0,
+   "2021": 0.0,
+   "2022": 0.0,
+   "2023": 0.0,
+   "2024": 0.0,
+   "2025": 0.0,
+   "2026": 0.0
+  },
+  "battery": {
+   "2019": null,
+   "2020": null,
+   "2021": null,
+   "2022": null,
+   "2023": null,
+   "2024": null,
+   "2025": -37.0,
+   "2026": -60.0
+  },
+  "other": {
+   "2019": 30.0,
+   "2020": 29.0,
+   "2021": 29.0,
+   "2022": 28.0,
+   "2023": 41.0,
+   "2024": 87.0,
+   "2025": 51.0,
+   "2026": 26.0
+  }
+ },
+ "years": [
+  {
+   "year": 2019,
+   "n": 8760,
+   "demand_mean": 3384.35,
+   "demand_peak": 7026.0,
+   "fc_valid": 0.97
+  },
+  {
+   "year": 2020,
+   "n": 8784,
+   "demand_mean": 3511.3,
+   "demand_peak": 7595.0,
+   "fc_valid": 1.0
+  },
+  {
+   "year": 2021,
+   "n": 8760,
+   "demand_mean": 3519.44,
+   "demand_peak": 7586.0,
+   "fc_valid": 1.0
+  },
+  {
+   "year": 2022,
+   "n": 8760,
+   "demand_mean": 3654.03,
+   "demand_peak": 7551.0,
+   "fc_valid": 1.0
+  },
+  {
+   "year": 2023,
+   "n": 8760,
+   "demand_mean": 3832.74,
+   "demand_peak": 8334.0,
+   "fc_valid": 1.0
+  },
+  {
+   "year": 2024,
+   "n": 8784,
+   "demand_mean": 4094.53,
+   "demand_peak": 8207.0,
+   "fc_valid": 1.0
+  },
+  {
+   "year": 2025,
+   "n": 8760,
+   "demand_mean": 4433.41,
+   "demand_peak": 8499.0,
+   "fc_valid": 1.0
+  },
+  {
+   "year": 2026,
+   "n": 8424,
+   "demand_mean": 4808.08,
+   "demand_peak": 8982.0,
+   "fc_valid": 1.0
+  }
+ ],
+ "sources": [
+  {
+   "file": "AZPS_BALANCE_2019_Jan_Jun.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2019_Jan_Jun.csv",
+   "retrieved_utc": "2026-12-18T04:29:35.377037Z",
+   "azps_rows": 4344
+  },
+  {
+   "file": "AZPS_BALANCE_2019_Jul_Dec.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2019_Jul_Dec.csv",
+   "retrieved_utc": "2026-12-18T04:29:36.992540Z",
+   "azps_rows": 4416
+  },
+  {
+   "file": "AZPS_BALANCE_2020_Jan_Jun.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2020_Jan_Jun.csv",
+   "retrieved_utc": "2026-12-18T04:29:38.454860Z",
+   "azps_rows": 4368
+  },
+  {
+   "file": "AZPS_BALANCE_2020_Jul_Dec.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2020_Jul_Dec.csv",
+   "retrieved_utc": "2026-12-18T04:29:40.412045Z",
+   "azps_rows": 4416
+  },
+  {
+   "file": "AZPS_BALANCE_2021_Jan_Jun.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2021_Jan_Jun.csv",
+   "retrieved_utc": "2026-12-18T04:29:41.994381Z",
+   "azps_rows": 4344
+  },
+  {
+   "file": "AZPS_BALANCE_2021_Jul_Dec.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2021_Jul_Dec.csv",
+   "retrieved_utc": "2026-12-18T04:29:43.495731Z",
+   "azps_rows": 4416
+  },
+  {
+   "file": "AZPS_BALANCE_2022_Jan_Jun.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2022_Jan_Jun.csv",
+   "retrieved_utc": "2026-12-18T04:29:44.956910Z",
+   "azps_rows": 4344
+  },
+  {
+   "file": "AZPS_BALANCE_2022_Jul_Dec.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2022_Jul_Dec.csv",
+   "retrieved_utc": "2026-12-18T04:29:46.410092Z",
+   "azps_rows": 4416
+  },
+  {
+   "file": "AZPS_BALANCE_2023_Jan_Jun.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2023_Jan_Jun.csv",
+   "retrieved_utc": "2026-12-18T04:29:47.840754Z",
+   "azps_rows": 4344
+  },
+  {
+   "file": "AZPS_BALANCE_2023_Jul_Dec.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2023_Jul_Dec.csv",
+   "retrieved_utc": "2026-12-18T04:29:49.457775Z",
+   "azps_rows": 4416
+  },
+  {
+   "file": "AZPS_BALANCE_2024_Jan_Jun.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2024_Jan_Jun.csv",
+   "retrieved_utc": "2026-12-18T04:29:51.119235Z",
+   "azps_rows": 4368
+  },
+  {
+   "file": "AZPS_BALANCE_2024_Jul_Dec.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2024_Jul_Dec.csv",
+   "retrieved_utc": "2026-12-18T04:29:52.729776Z",
+   "azps_rows": 4416
+  },
+  {
+   "file": "AZPS_BALANCE_2025_Jan_Jun.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2025_Jan_Jun.csv",
+   "retrieved_utc": "2026-12-18T04:29:54.272545Z",
+   "azps_rows": 4344
+  },
+  {
+   "file": "AZPS_BALANCE_2025_Jul_Dec.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2025_Jul_Dec.csv",
+   "retrieved_utc": "2026-12-18T04:29:55.849664Z",
+   "azps_rows": 4416
+  },
+  {
+   "file": "AZPS_BALANCE_2026_Jan_Jun.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2026_Jan_Jun.csv",
+   "retrieved_utc": "2026-12-18T04:29:57.368294Z",
+   "azps_rows": 4344
+  },
+  {
+   "file": "AZPS_BALANCE_2026_Jul_Dec.csv",
+   "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2026_Jul_Dec.csv",
+   "retrieved_utc": "2026-12-18T04:29:58.865088Z",
+   "azps_rows": 4080
+  }
+ ],
+ "summary": {
+  "mae": 206.53629456626732,
+  "mape": 5.414251127223671,
+  "bias": 37.23312140478353,
+  "bias_pct": 1.1489962465263919
+ }
+}
